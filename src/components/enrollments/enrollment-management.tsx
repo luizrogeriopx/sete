@@ -9,6 +9,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Plus, BookOpen, AlertCircle } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { cadastrarAlunoMatricula } from "@/lib/enrollment-student.functions";
+import { newEnrollmentStudentSchema } from "@/lib/enrollment-student";
 
 export function EnrollmentManagement() {
   const qc = useQueryClient();
@@ -17,6 +22,28 @@ export function EnrollmentManagement() {
   const [cursoId, setCursoId] = useState("");
   const [status, setStatus] = useState<"ativa" | "pendente">("ativa");
   const [modalidadeEscolhida, setModalidadeEscolhida] = useState("");
+  const [novoAluno, setNovoAluno] = useState(false);
+  const [dadosAluno, setDadosAluno] = useState({ nome_completo: "", email: "", cpf: "", telefone: "", data_nascimento: "" });
+  const [alunoCadastrado, setAlunoCadastrado] = useState<{ id: string; nome_completo: string } | null>(null);
+  const cadastrarAluno = useServerFn(cadastrarAlunoMatricula);
+  const cadastro = useMutation({
+    mutationFn: async () => {
+      const parsed = newEnrollmentStudentSchema.safeParse(dadosAluno);
+      if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Confira os dados do aluno.");
+      return cadastrarAluno({ data: parsed.data });
+    },
+    onSuccess: (aluno) => {
+      setAlunoCadastrado(aluno);
+      setAlunoId(aluno.id);
+      setNovoAluno(false);
+      setDadosAluno({ nome_completo: "", email: "", cpf: "", telefone: "", data_nascimento: "" });
+      qc.invalidateQueries({ queryKey: ["secretaria-alunos-select"] });
+      qc.invalidateQueries({ queryKey: ["super-admin-users-list"] });
+      qc.invalidateQueries({ queryKey: ["super-admin-emails"] });
+      toast.success("Aluno cadastrado! Convite enviado por e-mail. Agora confirme a matrícula.");
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
 
 
   // Fetch all enrollments
@@ -204,26 +231,46 @@ export function EnrollmentManagement() {
           <h1 className="font-serif text-4xl">Matrículas</h1>
           <p className="mt-1 text-muted-foreground">Registre e gerencie as inscrições dos alunos nos cursos do SETE.</p>
         </div>
-        <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+        <Dialog open={isAddOpen} onOpenChange={(open) => {
+          if (cadastro.isPending || matricularAluno.isPending) return;
+          setIsAddOpen(open);
+        }}>
           <DialogTrigger asChild>
             <Button className="bg-gold text-gold-foreground hover:bg-gold/90 flex items-center gap-2">
               <Plus className="h-4 w-4" /> Nova Matrícula
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-md">
+          <DialogContent className="max-w-md max-h-[90dvh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Matricular Aluno</DialogTitle>
-              <DialogDescription>Increva um aluno existente em um dos cursos ativos.</DialogDescription>
+              <DialogDescription>Selecione um aluno existente ou cadastre um novo aluno antes de confirmar a matrícula.</DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4 py-2">
-              <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant={!novoAluno ? "default" : "outline"} disabled={cadastro.isPending} onClick={() => setNovoAluno(false)} aria-pressed={!novoAluno}>Aluno existente</Button>
+                <Button variant={novoAluno ? "default" : "outline"} disabled={cadastro.isPending} onClick={() => setNovoAluno(true)} aria-pressed={novoAluno}>Cadastrar novo aluno</Button>
+              </div>
+              {novoAluno ? (
+                <fieldset disabled={cadastro.isPending} className="space-y-3 rounded-lg border p-3">
+                  <div className="space-y-1"><Label htmlFor="matricula-nome">Nome completo *</Label><Input id="matricula-nome" value={dadosAluno.nome_completo} onChange={(e) => setDadosAluno({ ...dadosAluno, nome_completo: e.target.value })} autoComplete="name" /></div>
+                  <div className="space-y-1"><Label htmlFor="matricula-email">E-mail *</Label><Input id="matricula-email" type="email" value={dadosAluno.email} onChange={(e) => setDadosAluno({ ...dadosAluno, email: e.target.value })} autoComplete="email" /></div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="space-y-1"><Label htmlFor="matricula-cpf">CPF</Label><Input id="matricula-cpf" value={dadosAluno.cpf} onChange={(e) => setDadosAluno({ ...dadosAluno, cpf: e.target.value })} /></div>
+                    <div className="space-y-1"><Label htmlFor="matricula-telefone">Telefone / WhatsApp</Label><Input id="matricula-telefone" type="tel" value={dadosAluno.telefone} onChange={(e) => setDadosAluno({ ...dadosAluno, telefone: e.target.value })} autoComplete="tel" /></div>
+                  </div>
+                  <div className="space-y-1"><Label htmlFor="matricula-nascimento">Data de nascimento</Label><Input id="matricula-nascimento" type="date" value={dadosAluno.data_nascimento} onChange={(e) => setDadosAluno({ ...dadosAluno, data_nascimento: e.target.value })} /></div>
+                  <p className="text-xs text-muted-foreground">O aluno receberá um convite por e-mail para definir sua senha. O cadastro não efetua a matrícula automaticamente.</p>
+                  <Button className="w-full" disabled={cadastro.isPending} onClick={() => cadastro.mutate()}>{cadastro.isPending ? "Cadastrando..." : "Cadastrar e selecionar aluno"}</Button>
+                </fieldset>
+              ) : <div className="space-y-2">
                 <label className="text-sm font-semibold">Aluno</label>
                 <Select value={alunoId} onValueChange={setAlunoId}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Aluno">
                     <SelectValue placeholder="Selecione o aluno..." />
                   </SelectTrigger>
                   <SelectContent>
+                    {alunoCadastrado && !alunos?.some((a) => a.id === alunoCadastrado.id) && <SelectItem value={alunoCadastrado.id}>{alunoCadastrado.nome_completo}</SelectItem>}
                     {alunos?.map((a) => (
                       <SelectItem key={a.id} value={a.id}>
                         {a.nome_completo}
@@ -231,12 +278,12 @@ export function EnrollmentManagement() {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+              </div>}
 
               <div className="space-y-2">
                 <label className="text-sm font-semibold">Curso</label>
                 <Select value={cursoId} onValueChange={handleCursoChange}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Curso">
                     <SelectValue placeholder="Selecione o curso..." />
                   </SelectTrigger>
                   <SelectContent>
@@ -282,13 +329,13 @@ export function EnrollmentManagement() {
             </div>
 
             <div className="flex gap-2">
-              <Button variant="outline" className="w-full" onClick={() => setIsAddOpen(false)}>
+              <Button variant="outline" className="w-full" disabled={cadastro.isPending || matricularAluno.isPending} onClick={() => setIsAddOpen(false)}>
                 Cancelar
               </Button>
               <Button
                 className="w-full bg-gold text-gold-foreground hover:bg-gold/90"
                 onClick={() => matricularAluno.mutate()}
-                disabled={matricularAluno.isPending}
+                disabled={matricularAluno.isPending || cadastro.isPending || novoAluno}
               >
                 {matricularAluno.isPending ? "Matriculando..." : "Confirmar Matrícula"}
               </Button>
