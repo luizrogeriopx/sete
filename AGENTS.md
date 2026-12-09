@@ -12,3 +12,5 @@
 - Store all homepage presentation content in the versioned `landing_home` app setting; read legacy landing settings only until first save to preserve existing content.
 - Use the same homepage renderer for the public page and administrative preview so the preview cannot drift from the website.
 - Reuse the existing public course-image bucket for administrator-uploaded site images; existing staff storage policies govern writes.
+
+- Keep enrollment management shared between Secretaria and Super Admin in `src/components/enrollments/enrollment-management.tsx` so registration and payment behavior stay consistent.

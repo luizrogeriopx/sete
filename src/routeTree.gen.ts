@@ -57,6 +57,7 @@ import { Route as AuthenticatedSecretariaSolicitacoesRouteImport } from './route
 import { Route as AuthenticatedSuperAdminIndexRouteImport } from './routes/_authenticated/super-admin.index'
 import { Route as AuthenticatedSuperAdminConfiguracoesRouteImport } from './routes/_authenticated/super-admin.configuracoes'
 import { Route as AuthenticatedSuperAdminCursosRouteImport } from './routes/_authenticated/super-admin.cursos'
+import { Route as AuthenticatedSuperAdminMatriculasRouteImport } from './routes/_authenticated/super-admin.matriculas'
 import { Route as AuthenticatedSuperAdminRelatoriosRouteImport } from './routes/_authenticated/super-admin.relatorios'
 import { Route as AuthenticatedSuperAdminSuporteRouteImport } from './routes/_authenticated/super-admin.suporte'
 import { Route as AuthenticatedSuperAdminUsuariosRouteImport } from './routes/_authenticated/super-admin.usuarios'
@@ -336,6 +337,12 @@ const AuthenticatedSuperAdminCursosRoute =
     path: '/cursos',
     getParentRoute: () => AuthenticatedSuperAdminRoute,
   } as any)
+const AuthenticatedSuperAdminMatriculasRoute =
+  AuthenticatedSuperAdminMatriculasRouteImport.update({
+    id: '/matriculas',
+    path: '/matriculas',
+    getParentRoute: () => AuthenticatedSuperAdminRoute,
+  } as any)
 const AuthenticatedSuperAdminRelatoriosRoute =
   AuthenticatedSuperAdminRelatoriosRouteImport.update({
     id: '/relatorios',
@@ -421,6 +428,7 @@ export interface FileRoutesByFullPath {
   '/secretaria/solicitacoes': typeof AuthenticatedSecretariaSolicitacoesRoute
   '/super-admin/configuracoes': typeof AuthenticatedSuperAdminConfiguracoesRoute
   '/super-admin/cursos': typeof AuthenticatedSuperAdminCursosRoute
+  '/super-admin/matriculas': typeof AuthenticatedSuperAdminMatriculasRoute
   '/super-admin/relatorios': typeof AuthenticatedSuperAdminRelatoriosRoute
   '/super-admin/suporte': typeof AuthenticatedSuperAdminSuporteRoute
   '/super-admin/usuarios': typeof AuthenticatedSuperAdminUsuariosRoute
@@ -472,6 +480,7 @@ export interface FileRoutesByTo {
   '/secretaria/solicitacoes': typeof AuthenticatedSecretariaSolicitacoesRoute
   '/super-admin/configuracoes': typeof AuthenticatedSuperAdminConfiguracoesRoute
   '/super-admin/cursos': typeof AuthenticatedSuperAdminCursosRoute
+  '/super-admin/matriculas': typeof AuthenticatedSuperAdminMatriculasRoute
   '/super-admin/relatorios': typeof AuthenticatedSuperAdminRelatoriosRoute
   '/super-admin/suporte': typeof AuthenticatedSuperAdminSuporteRoute
   '/super-admin/usuarios': typeof AuthenticatedSuperAdminUsuariosRoute
@@ -530,6 +539,7 @@ export interface FileRoutesById {
   '/_authenticated/secretaria/solicitacoes': typeof AuthenticatedSecretariaSolicitacoesRoute
   '/_authenticated/super-admin/configuracoes': typeof AuthenticatedSuperAdminConfiguracoesRoute
   '/_authenticated/super-admin/cursos': typeof AuthenticatedSuperAdminCursosRoute
+  '/_authenticated/super-admin/matriculas': typeof AuthenticatedSuperAdminMatriculasRoute
   '/_authenticated/super-admin/relatorios': typeof AuthenticatedSuperAdminRelatoriosRoute
   '/_authenticated/super-admin/suporte': typeof AuthenticatedSuperAdminSuporteRoute
   '/_authenticated/super-admin/usuarios': typeof AuthenticatedSuperAdminUsuariosRoute
@@ -588,6 +598,7 @@ export interface FileRouteTypes {
     | '/secretaria/solicitacoes'
     | '/super-admin/configuracoes'
     | '/super-admin/cursos'
+    | '/super-admin/matriculas'
     | '/super-admin/relatorios'
     | '/super-admin/suporte'
     | '/super-admin/usuarios'
@@ -639,6 +650,7 @@ export interface FileRouteTypes {
     | '/secretaria/solicitacoes'
     | '/super-admin/configuracoes'
     | '/super-admin/cursos'
+    | '/super-admin/matriculas'
     | '/super-admin/relatorios'
     | '/super-admin/suporte'
     | '/super-admin/usuarios'
@@ -696,6 +708,7 @@ export interface FileRouteTypes {
     | '/_authenticated/secretaria/solicitacoes'
     | '/_authenticated/super-admin/configuracoes'
     | '/_authenticated/super-admin/cursos'
+    | '/_authenticated/super-admin/matriculas'
     | '/_authenticated/super-admin/relatorios'
     | '/_authenticated/super-admin/suporte'
     | '/_authenticated/super-admin/usuarios'
@@ -1062,6 +1075,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSuperAdminCursosRouteImport
       parentRoute: typeof AuthenticatedSuperAdminRoute
     }
+    '/_authenticated/super-admin/matriculas': {
+      id: '/_authenticated/super-admin/matriculas'
+      path: '/matriculas'
+      fullPath: '/super-admin/matriculas'
+      preLoaderRoute: typeof AuthenticatedSuperAdminMatriculasRouteImport
+      parentRoute: typeof AuthenticatedSuperAdminRoute
+    }
     '/_authenticated/super-admin/relatorios': {
       id: '/_authenticated/super-admin/relatorios'
       path: '/relatorios'
@@ -1229,6 +1249,7 @@ const AuthenticatedSecretariaRouteWithChildren =
 interface AuthenticatedSuperAdminRouteChildren {
   AuthenticatedSuperAdminConfiguracoesRoute: typeof AuthenticatedSuperAdminConfiguracoesRoute
   AuthenticatedSuperAdminCursosRoute: typeof AuthenticatedSuperAdminCursosRoute
+  AuthenticatedSuperAdminMatriculasRoute: typeof AuthenticatedSuperAdminMatriculasRoute
   AuthenticatedSuperAdminRelatoriosRoute: typeof AuthenticatedSuperAdminRelatoriosRoute
   AuthenticatedSuperAdminSuporteRoute: typeof AuthenticatedSuperAdminSuporteRoute
   AuthenticatedSuperAdminUsuariosRoute: typeof AuthenticatedSuperAdminUsuariosRoute
@@ -1240,6 +1261,8 @@ const AuthenticatedSuperAdminRouteChildren: AuthenticatedSuperAdminRouteChildren
     AuthenticatedSuperAdminConfiguracoesRoute:
       AuthenticatedSuperAdminConfiguracoesRoute,
     AuthenticatedSuperAdminCursosRoute: AuthenticatedSuperAdminCursosRoute,
+    AuthenticatedSuperAdminMatriculasRoute:
+      AuthenticatedSuperAdminMatriculasRoute,
     AuthenticatedSuperAdminRelatoriosRoute:
       AuthenticatedSuperAdminRelatoriosRoute,
     AuthenticatedSuperAdminSuporteRoute: AuthenticatedSuperAdminSuporteRoute,
