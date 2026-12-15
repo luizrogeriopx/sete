@@ -88,7 +88,7 @@ export const homeDefaults: HomeSettings = {
     about: "Sobre",
     contact: "Contato",
     signup: "Inscreva-se",
-    login: "Entrar",
+    login: "PORTAL DO ALUNO",
     student: "Painel do Aluno",
   },
   hero: {
