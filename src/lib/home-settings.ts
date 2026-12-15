@@ -97,7 +97,7 @@ export const homeDefaults: HomeSettings = {
     image: classroom.url,
     imageAlt: "Alunos estudando a Bíblia em sala de aula",
     primary: { text: "Conheça os cursos", href: "/cursos" },
-    secondary: { text: "Fale com a secretaria", href: "/contato" },
+    secondary: { text: "Fale conosco", href: "/contato" },
   },
   categories: {
     visible: true,
@@ -219,7 +219,7 @@ export const homeDefaults: HomeSettings = {
     description:
       "Aprofunde seu conhecimento bíblico, desenvolva sua formação ministerial\ne prepare-se para servir à Igreja com responsabilidade.",
     primary: { text: "Conheça os cursos", href: "/cursos" },
-    secondary: { text: "Fale com a secretaria", href: "/contato" },
+    secondary: { text: "Fale conosco", href: "/contato" },
   },
   footer: {
     tagline: "Ensino que transforma. Ministérios que edificam.",
@@ -233,7 +233,7 @@ export const homeDefaults: HomeSettings = {
     termsUrl: "",
     youtube: "",
     facebook: "",
-    instagram: "",
+    instagram: "https://www.instagram.com/seminario_teologico_esperanca",
   },
 };
 export type SettingRow = { chave: string; valor: unknown };

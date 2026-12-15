@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import {
-  BookOpen,
   ChevronDown,
   Menu,
   X,
@@ -22,21 +21,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { homeSettingsQuery, homeDefaults, type HomeSettings } from "@/lib/home-settings";
 import { ContentLink } from "@/components/site/home-content";
+import seteLogo from "@/assets/sete-logo.png";
+import seteLogoDark from "@/assets/sete-logo-dark.png";
+import seteLogoFooter from "@/assets/sete-logo-footer.png";
 
-function Brand({ config }: { config: HomeSettings }) {
+function Brand({ config, logo }: { config: HomeSettings; logo: string }) {
+  const logoSrc = config.brand.logo || logo;
+  const label = [config.brand.name, config.brand.subtitle].filter(Boolean).join(" — ") || "SETE";
   return (
-    <Link to="/" className="home-brand">
-      {config.brand.logo ? (
-        <img src={config.brand.logo} alt={config.brand.name} />
-      ) : (
-        <span className="home-brand-symbol">
-          <BookOpen />
-        </span>
-      )}
-      <span>
-        <strong>{config.brand.name}</strong>
-        <small>{config.brand.subtitle}</small>
-      </span>
+    <Link to="/" className="home-brand" aria-label={label}>
+      <img src={logoSrc} alt={label} />
     </Link>
   );
 }
@@ -81,7 +75,7 @@ export function SiteHeader({
   return (
     <header className={`home-header ${variant === "orange" ? "home-header-orange" : ""}`}>
       <div className="home-container home-header-inner">
-        <Brand config={config} />
+        <Brand config={config} logo={variant === "orange" ? seteLogo : seteLogoDark} />
         <nav className="home-desktop-nav" aria-label="Navegação principal">
           {links}
         </nav>
@@ -138,7 +132,7 @@ export function SiteFooter({
       <div className="home-container">
         <div className="home-footer-grid">
           <div>
-            <Brand config={config} />
+            <Brand config={config} logo={seteLogoFooter} />
             <p className="home-footer-tagline">{config.footer.tagline}</p>
           </div>
           <div className="home-footer-column">

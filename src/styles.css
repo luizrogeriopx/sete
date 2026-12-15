@@ -248,6 +248,8 @@
 .home-brand img {
   height: 2.75rem;
   width: auto;
+  object-fit: contain;
+  display: block;
 }
 .home-brand-symbol {
   display: grid;
@@ -611,6 +613,10 @@
 .home-footer .home-brand-symbol {
   width: 3rem;
   height: 3rem;
+}
+.home-footer .home-brand img {
+  height: 3rem;
+  width: auto;
 }
 .home-footer-grid {
   display: grid;
