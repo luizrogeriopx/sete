@@ -162,7 +162,7 @@ export const homeDefaults: HomeSettings = {
       items: [],
       details: [
         "Duração: 1 ano\n(12 módulos)",
-        "Modalidade:\nPresencial",
+        "Modalidade:\nPresencial ou Online",
         "Público: todos os cristãos\ninteressados",
       ],
     },
