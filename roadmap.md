@@ -6,4 +6,10 @@
 
 # Matrículas
 - [x] Incluir cadastro de novo aluno em Nova Matrícula, preservando a seleção e o fluxo de matrícula existente.
-- [x] Verificar permissões e convite com testes, e formulário nos painéis compartilhados sem criar contas reais.
+- [x] Verificar permissões e cadastro com testes, e formulário nos painéis compartilhados sem criar contas reais.
+
+# Acesso inicial de alunos
+- [x] Substituir convite por senha provisória segura e manter troca obrigatória.
+- [x] Garantir matrícula com acesso imediato no Super Admin.
+- [x] Redefinir acesso da Emanuele Cristina pelo painel e verificar login com troca obrigatória.
+- [x] Testar regras de cadastro e acesso imediato; verificar formulário e primeiro acesso no navegador.

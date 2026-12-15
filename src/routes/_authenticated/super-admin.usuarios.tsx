@@ -408,7 +408,7 @@ function UsuariosSuperAdmin() {
                 </TableCell>
                 <TableCell>{u.telefone || "—"}</TableCell>
                 <TableCell className="text-right space-x-1">
-                  <Button variant="ghost" size="icon" title="Editar dados" onClick={() => abrirEdicao(u)}>
+                  <Button variant="ghost" size="icon" title="Editar dados" disabled={!emails} onClick={() => abrirEdicao(u)}>
                     <Pencil className="h-4 w-4" />
                   </Button>
                   <Button
@@ -632,8 +632,8 @@ function UsuariosSuperAdmin() {
               ["nova_senha", "Nova senha (deixe vazio para manter)", "text"],
             ] as const).map(([k, label, type]) => (
               <div key={k} className="space-y-1">
-                <Label>{label}</Label>
-                <Input type={type} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
+                <Label htmlFor={`editar-usuario-${k}`}>{label}</Label>
+                <Input id={`editar-usuario-${k}`} type={type} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
               </div>
             ))}
             <Button type="submit" className="w-full" disabled={editarMut.isPending}>

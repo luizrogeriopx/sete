@@ -13,9 +13,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cadastrarAlunoMatricula } from "@/lib/enrollment-student.functions";
-import { newEnrollmentStudentSchema } from "@/lib/enrollment-student";
+import { newEnrollmentStudentSchema, enrollmentInitialStatus } from "@/lib/enrollment-student";
 
-export function EnrollmentManagement() {
+export function EnrollmentManagement({ immediateAccess = false }: { immediateAccess?: boolean }) {
   const qc = useQueryClient();
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [alunoId, setAlunoId] = useState("");
@@ -24,7 +24,7 @@ export function EnrollmentManagement() {
   const [modalidadeEscolhida, setModalidadeEscolhida] = useState("");
   const [novoAluno, setNovoAluno] = useState(false);
   const [dadosAluno, setDadosAluno] = useState({ nome_completo: "", email: "", cpf: "", telefone: "", data_nascimento: "" });
-  const [alunoCadastrado, setAlunoCadastrado] = useState<{ id: string; nome_completo: string } | null>(null);
+  const [alunoCadastrado, setAlunoCadastrado] = useState<{ id: string; nome_completo: string; temporaryPassword: string } | null>(null);
   const cadastrarAluno = useServerFn(cadastrarAlunoMatricula);
   const cadastro = useMutation({
     mutationFn: async () => {
@@ -40,7 +40,7 @@ export function EnrollmentManagement() {
       qc.invalidateQueries({ queryKey: ["secretaria-alunos-select"] });
       qc.invalidateQueries({ queryKey: ["super-admin-users-list"] });
       qc.invalidateQueries({ queryKey: ["super-admin-emails"] });
-      toast.success("Aluno cadastrado! Convite enviado por e-mail. Agora confirme a matrícula.");
+      toast.success("Aluno cadastrado com senha provisória e troca obrigatória. Agora confirme a matrícula.");
     },
     onError: (error: Error) => toast.error(error.message),
   });
@@ -107,13 +107,14 @@ export function EnrollmentManagement() {
       if (existing) throw new Error("O aluno já possui matrícula neste curso.");
 
       const preco = Number((selectedCourseObj as any)?.preco ?? 0);
+      const initialStatus = enrollmentInitialStatus(immediateAccess, status);
       // Insert enrollment
       const { data: mat, error: matError } = await supabase
         .from("matriculas")
         .insert({
           aluno_id: alunoId,
           curso_id: cursoId,
-          status,
+          status: initialStatus,
           progresso: 0,
           modalidade_escolhida: modalidadeEscolhida || null,
         })
@@ -138,10 +139,10 @@ export function EnrollmentManagement() {
           .insert({
             matricula_id: mat.id,
             valor: preco,
-            status: status === "ativa" ? "aprovado" : "pendente",
-            metodo: status === "ativa" ? "dinheiro" : "pix",
-            pago_em: status === "ativa" ? new Date().toISOString() : null,
-            observacao: status === "ativa" ? "Matrícula paga no ato" : "Fatura de matrícula gerada",
+            status: initialStatus === "ativa" ? "aprovado" : "pendente",
+            metodo: initialStatus === "ativa" ? "dinheiro" : "pix",
+            pago_em: initialStatus === "ativa" ? new Date().toISOString() : null,
+            observacao: initialStatus === "ativa" ? "Matrícula paga no ato" : "Fatura de matrícula gerada",
           });
         if (payError) throw payError;
       }
@@ -152,6 +153,7 @@ export function EnrollmentManagement() {
       qc.invalidateQueries({ queryKey: ["secretaria-matriculas-list"] });
       toast.success("Aluno matriculado com sucesso!");
       setIsAddOpen(false);
+      setAlunoCadastrado(null);
       setAlunoId("");
       setCursoId("");
       setStatus("ativa");
@@ -234,6 +236,7 @@ export function EnrollmentManagement() {
         <Dialog open={isAddOpen} onOpenChange={(open) => {
           if (cadastro.isPending || matricularAluno.isPending) return;
           setIsAddOpen(open);
+          if (!open) setAlunoCadastrado(null);
         }}>
           <DialogTrigger asChild>
             <Button className="bg-gold text-gold-foreground hover:bg-gold/90 flex items-center gap-2">
@@ -260,7 +263,7 @@ export function EnrollmentManagement() {
                     <div className="space-y-1"><Label htmlFor="matricula-telefone">Telefone / WhatsApp</Label><Input id="matricula-telefone" type="tel" value={dadosAluno.telefone} onChange={(e) => setDadosAluno({ ...dadosAluno, telefone: e.target.value })} autoComplete="tel" /></div>
                   </div>
                   <div className="space-y-1"><Label htmlFor="matricula-nascimento">Data de nascimento</Label><Input id="matricula-nascimento" type="date" value={dadosAluno.data_nascimento} onChange={(e) => setDadosAluno({ ...dadosAluno, data_nascimento: e.target.value })} /></div>
-                  <p className="text-xs text-muted-foreground">O aluno receberá um convite por e-mail para definir sua senha. O cadastro não efetua a matrícula automaticamente.</p>
+                  <p className="text-xs text-muted-foreground">Uma senha provisória segura será gerada e exibida aqui após o cadastro. Repasse ao aluno junto com o e-mail de acesso. A troca será obrigatória no primeiro acesso. Não será enviado convite. Depois, confirme a matrícula.</p>
                   <Button className="w-full" disabled={cadastro.isPending} onClick={() => cadastro.mutate()}>{cadastro.isPending ? "Cadastrando..." : "Cadastrar e selecionar aluno"}</Button>
                 </fieldset>
               ) : <div className="space-y-2">
@@ -279,6 +282,8 @@ export function EnrollmentManagement() {
                   </SelectContent>
                 </Select>
               </div>}
+
+              {alunoCadastrado?.id === alunoId && <p className="rounded-lg border p-3 text-sm break-all">Aluno cadastrado. Senha provisória: <strong>{alunoCadastrado.temporaryPassword}</strong>. Troca obrigatória no primeiro acesso. Copie antes de confirmar a matrícula ou fechar esta janela; a senha não será exibida novamente.</p>}
 
               <div className="space-y-2">
                 <label className="text-sm font-semibold">Curso</label>
@@ -314,7 +319,7 @@ export function EnrollmentManagement() {
                 </div>
               )}
 
-              <div className="space-y-2">
+              {immediateAccess ? <p className="rounded-lg border p-3 text-sm">Acesso ao curso liberado imediatamente após confirmar a matrícula.</p> : <div className="space-y-2">
                 <label className="text-sm font-semibold">Status de Início</label>
                 <Select value={status} onValueChange={(val: any) => setStatus(val)}>
                   <SelectTrigger>
@@ -325,11 +330,11 @@ export function EnrollmentManagement() {
                     <SelectItem value="pendente">Pendente (Aguardando Pagamento)</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
+              </div>}
             </div>
 
             <div className="flex gap-2">
-              <Button variant="outline" className="w-full" disabled={cadastro.isPending || matricularAluno.isPending} onClick={() => setIsAddOpen(false)}>
+              <Button variant="outline" className="w-full" disabled={cadastro.isPending || matricularAluno.isPending} onClick={() => { setIsAddOpen(false); setAlunoCadastrado(null); }}>
                 Cancelar
               </Button>
               <Button

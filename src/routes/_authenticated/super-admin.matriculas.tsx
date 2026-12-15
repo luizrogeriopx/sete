@@ -18,5 +18,5 @@ export const Route = createFileRoute("/_authenticated/super-admin/matriculas")({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: EnrollmentManagement,
+  component: () => <EnrollmentManagement immediateAccess />,
 });

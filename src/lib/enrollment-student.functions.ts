@@ -6,8 +6,8 @@ export const cadastrarAlunoMatricula = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => newEnrollmentStudentSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const { assertEnrollmentRegistrar, inviteEnrollmentStudent } = await import("./enrollment-student.server");
+    const { assertEnrollmentRegistrar, createEnrollmentStudent } = await import("./enrollment-student.server");
     await assertEnrollmentRegistrar(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    return inviteEnrollmentStudent(supabaseAdmin, data);
+    return createEnrollmentStudent(supabaseAdmin, data);
   });

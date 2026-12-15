@@ -9,3 +9,7 @@ export const newEnrollmentStudentSchema = z.object({
 });
 
 export type NewEnrollmentStudent = z.infer<typeof newEnrollmentStudentSchema>;
+
+export function enrollmentInitialStatus(immediateAccess: boolean, chosen: "ativa" | "pendente") {
+  return immediateAccess ? "ativa" : chosen;
+}

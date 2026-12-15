@@ -14,4 +14,5 @@
 - Reuse the existing public course-image bucket for administrator-uploaded site images; existing staff storage policies govern writes.
 
 - Keep enrollment management shared between Secretaria and Super Admin in `src/components/enrollments/enrollment-management.tsx` so registration and payment behavior stay consistent.
-- New-student creation from enrollment uses an authenticated, role-checked invitation server function; keep account creation separate from enrollment confirmation to reuse the existing payment flow.
+- New-student creation from enrollment uses an authenticated, role-checked account-creation server function with temporary credentials and forced first-login password change; keep account creation separate from enrollment confirmation to reuse the existing payment flow.
+- Super Admin enrollment uses the shared immediate-access option so new enrollments cannot start pending; Secretaria keeps its status choices.
